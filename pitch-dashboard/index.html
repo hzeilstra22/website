@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Pregame Pitch-Calling Dashboard — Hannah Zeilstra</title>
+  <meta name="description" content="Interactive pitch-calling dashboard: a neural network trained on 2 million Statcast pitches recommends what to throw in any count and base-out state." />
+  <style>
+    :root {
+      color-scheme: light;
+      --page: #f6f5f2;
+      --surface: #ffffff;
+      --surface-2: #f3f3f1;
+      --ink: #191919;
+      --ink-2: #5f6368;
+      --ink-3: #8a8d91;
+      --line: #e6e3dc;
+      --grid: #e7e7e7;
+      --axis: #c2c2c2;
+      --accent: #2f5d8a;
+      --accent-soft: #e8eff6;
+      --ring: rgba(11, 11, 11, 0.10);
+      /* outcome groups: validated adjacent order (whiff, called, foul, weak, ball, damage) */
+      --o-whiff: #00b894; --o-called: #257de0; --o-foul: #f2a600; --o-weak: #ee7fac; --o-ball: #6a4ce2; --o-damage: #ec4647;
+      /* pitch types: categorical slots in fixed order */
+      --p1: #257de0; --p2: #f47230; --p3: #00b894; --p4: #f2a600; --p5: #ee7fac; --p6: #008a17; --p7: #6a4ce2; --p8: #ec4647;
+      --good: #006c10; --good-bg: #e3f3e5; --warn: #8a5a00; --warn-bg: #fdf1d8; --bad: #b42324; --bad-bg: #fbe4e4;
+      --mid: #efefef;
+      --radius: 14px;
+      --font: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root:where(:not([data-theme="light"])) {
+        color-scheme: dark;
+        --page: #0b0b0b; --surface: #191919; --surface-2: #222222; --ink: #efefef; --ink-2: #a3a7ad; --ink-3: #7d8085;
+        --line: #2c2f33; --grid: #303030; --axis: #474747; --accent: #8ab4e0; --accent-soft: #1f2a36; --ring: rgba(255,255,255,0.10);
+        --o-whiff: #00a888; --o-called: #338ced; --o-foul: #d28e05; --o-weak: #e24d8b; --o-ball: #9887ef; --o-damage: #eb6263;
+        --p1: #338ced; --p2: #e76624; --p3: #00a888; --p4: #d28e05; --p5: #e24d8b; --p6: #0aac23; --p7: #9887ef; --p8: #eb6263;
+        --good: #53c556; --good-bg: #15301a; --warn: #fbb315; --warn-bg: #33280c; --bad: #f08585; --bad-bg: #3a1717;
+        --mid: #383838;
+      }
+    }
+    :root[data-theme="dark"] {
+        color-scheme: dark;
+        --page: #0b0b0b; --surface: #191919; --surface-2: #222222; --ink: #efefef; --ink-2: #a3a7ad; --ink-3: #7d8085;
+        --line: #2c2f33; --grid: #303030; --axis: #474747; --accent: #8ab4e0; --accent-soft: #1f2a36; --ring: rgba(255,255,255,0.10);
+        --o-whiff: #00a888; --o-called: #338ced; --o-foul: #d28e05; --o-weak: #e24d8b; --o-ball: #9887ef; --o-damage: #eb6263;
+        --p1: #338ced; --p2: #e76624; --p3: #00a888; --p4: #d28e05; --p5: #e24d8b; --p6: #0aac23; --p7: #9887ef; --p8: #eb6263;
+        --good: #53c556; --good-bg: #15301a; --warn: #fbb315; --warn-bg: #33280c; --bad: #f08585; --bad-bg: #3a1717;
+        --mid: #383838;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: var(--font); background: var(--page); color: var(--ink); line-height: 1.5; -webkit-font-smoothing: antialiased; }
+    a { color: var(--accent); }
+    button { font: inherit; color: inherit; }
+    .wrap { max-width: 1320px; margin: 0 auto; padding: 0 20px; }
+    .num { font-variant-numeric: tabular-nums; }
+
+    /* Header */
+    header.top { border-bottom: 1px solid var(--line); background: var(--surface); }
+    .top-inner { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 8px 24px; padding: 18px 0 14px; }
+    .back { font-size: 0.85rem; text-decoration: none; color: var(--ink-2); }
+    .back:hover { color: var(--accent); }
+    h1 { font-size: 1.45rem; margin: 2px 0 0; letter-spacing: -0.01em; }
+    .sub { color: var(--ink-2); font-size: 0.9rem; margin: 2px 0 0; }
+    .meta { color: var(--ink-2); font-size: 0.8rem; text-align: right; }
+
+    /* Controls */
+    .controls { position: sticky; top: 0; z-index: 20; background: color-mix(in srgb, var(--page) 92%, transparent); backdrop-filter: blur(8px); border-bottom: 1px solid var(--line); }
+    .controls-inner { display: flex; flex-wrap: wrap; gap: 14px 22px; padding: 12px 0; align-items: flex-end; }
+    .ctl { display: flex; flex-direction: column; gap: 5px; min-width: 0; max-width: 100%; }
+    .ctl > .lbl { font-size: 0.7rem; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--ink-2); }
+    .seg { display: inline-flex; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 3px; gap: 2px; }
+    .seg button { border: 0; background: none; border-radius: 7px; padding: 6px 10px; font-size: 0.85rem; font-weight: 600; cursor: pointer; color: var(--ink-2); min-width: 34px; }
+    .seg button:hover { background: var(--surface-2); color: var(--ink); }
+    .seg button[aria-pressed="true"] { background: var(--accent); color: var(--surface); }
+    .seg button:focus-visible, .chip:focus-visible, .rec:focus-visible, .tab:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+    .batters { display: flex; flex-wrap: wrap; gap: 6px; }
+    .chip { border: 1px solid var(--line); background: var(--surface); border-radius: 999px; padding: 6px 12px; font-size: 0.85rem; font-weight: 600; cursor: pointer; color: var(--ink-2); }
+    .chip:hover { color: var(--ink); border-color: var(--axis); }
+    .chip[aria-pressed="true"] { background: var(--ink); color: var(--surface); border-color: var(--ink); }
+    .chip .hand { font-weight: 500; opacity: 0.75; margin-left: 4px; }
+    .diamond { width: 64px; height: 50px; }
+    .diamond .base { cursor: pointer; }
+    .diamond .base rect { fill: var(--surface); stroke: var(--axis); stroke-width: 1.5; transition: fill 0.15s; }
+    .diamond .base[aria-pressed="true"] rect { fill: var(--accent); stroke: var(--accent); }
+    .diamond .base:hover rect { stroke: var(--accent); }
+    .diamond .base:focus-visible rect { stroke: var(--accent); stroke-width: 3; }
+    .slider { display: flex; align-items: center; gap: 10px; }
+    .slider input { width: 150px; accent-color: var(--accent); }
+    .slider output { font-size: 0.8rem; color: var(--ink-2); min-width: 150px; }
+    .presets { display: flex; flex-wrap: wrap; gap: 6px; }
+    .presets .chip { font-weight: 500; font-size: 0.8rem; padding: 4px 10px; }
+
+    /* Verdict */
+    .verdict { margin: 18px 0 0; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 16px 20px; display: grid; grid-template-columns: 1fr auto; gap: 6px 24px; align-items: center; }
+    .verdict h2 { margin: 0; font-size: 1.35rem; letter-spacing: -0.01em; }
+    .verdict p { margin: 0; color: var(--ink-2); font-size: 0.9rem; }
+    .tier { display: inline-flex; align-items: center; gap: 6px; font-size: 0.72rem; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase; padding: 3px 9px; border-radius: 999px; margin-bottom: 4px; }
+    .tier.attack { background: var(--bad-bg); color: var(--bad); }
+    .tier.recommended { background: var(--accent-soft); color: var(--accent); }
+    .tier.neutral, .tier.no-history { background: var(--surface-2); color: var(--ink-2); }
+    .verdict-side { text-align: right; font-size: 0.82rem; color: var(--ink-2); }
+    .verdict-side strong { color: var(--ink); font-size: 1.15rem; display: block; }
+    .conf { display: inline-flex; align-items: center; gap: 5px; font-size: 0.75rem; font-weight: 700; padding: 2px 8px; border-radius: 999px; white-space: nowrap; }
+    .conf.High { background: var(--good-bg); color: var(--good); }
+    .conf.Medium { background: var(--warn-bg); color: var(--warn); }
+    .conf.Low { background: var(--bad-bg); color: var(--bad); }
+
+    /* Layout */
+    main.grid { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr) minmax(0, 0.95fr); gap: 18px; margin: 18px 0 8px; align-items: start; }
+    .card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 18px; }
+    .card + .card { margin-top: 18px; }
+    .card h3 { margin: 0; font-size: 1rem; }
+    .card .hint { margin: 2px 0 12px; font-size: 0.8rem; color: var(--ink-2); }
+    .card-head { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; }
+
+    /* Zone panel */
+    .tabs { display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: 8px; }
+    .tab { border: 1px solid var(--line); background: var(--surface); border-radius: 8px; padding: 5px 10px; font-size: 0.8rem; font-weight: 600; cursor: pointer; color: var(--ink-2); display: inline-flex; align-items: center; gap: 6px; }
+    .tab:hover { color: var(--ink); }
+    .tab[aria-selected="true"] { border-color: var(--ink); color: var(--ink); box-shadow: inset 0 0 0 1px var(--ink); }
+    .dot { width: 9px; height: 9px; border-radius: 50%; display: inline-block; flex: none; box-shadow: 0 0 0 1.5px var(--surface), 0 0 0 2.5px var(--ring); }
+    .metric-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; }
+    .metric-row .seg button { font-size: 0.75rem; padding: 4px 8px; }
+    .zone-wrap { position: relative; width: 100%; max-width: 420px; margin: 0 auto; aspect-ratio: 3 / 4; }
+    .zone-wrap canvas, .zone-wrap svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+    .zone-wrap canvas { border-radius: 10px; }
+    .zone-wrap svg { overflow: visible; cursor: crosshair; touch-action: none; }
+    .zone-wrap .halo { paint-order: stroke; stroke: var(--surface); stroke-width: 3.5px; stroke-linejoin: round; }
+    .zone-wrap.bmap { max-width: 320px; }
+    .zone-wrap.bmap svg { cursor: default; }    .legend { margin: 12px auto 0; max-width: 420px; font-size: 0.75rem; color: var(--ink-2); }
+    .legend .bar { height: 10px; border-radius: 5px; margin: 4px 0 2px; }
+    .legend .ticks { display: flex; justify-content: space-between; }
+    .legend .keys { display: flex; flex-wrap: wrap; gap: 4px 14px; margin-top: 8px; }
+    .legend .keys span { display: inline-flex; align-items: center; gap: 5px; }
+    .tooltip { position: absolute; pointer-events: none; background: var(--surface); border: 1px solid var(--line); box-shadow: 0 6px 24px rgba(0,0,0,0.14); border-radius: 10px; padding: 8px 10px; font-size: 0.78rem; min-width: 170px; z-index: 5; display: none; }
+    .tooltip b { display: block; margin-bottom: 3px; }
+    .tooltip .row { display: flex; justify-content: space-between; gap: 12px; color: var(--ink-2); }
+    .tooltip .row span:last-child { color: var(--ink); font-variant-numeric: tabular-nums; }
+
+    /* Recs */
+    .recs { display: flex; flex-direction: column; gap: 8px; }
+    .rec { text-align: left; border: 1px solid var(--line); background: var(--surface); border-radius: 12px; padding: 10px 12px; cursor: pointer; display: grid; grid-template-columns: auto 1fr auto; gap: 4px 12px; align-items: center; }
+    .rec:hover { border-color: var(--axis); }
+    .rec[aria-pressed="true"] { border-color: var(--ink); box-shadow: inset 0 0 0 1px var(--ink); }
+    .rank { width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; font-weight: 800; font-size: 0.8rem; color: #fff; box-shadow: 0 0 0 2px var(--surface), 0 0 0 3px var(--ring); }
+    .rank.u { font-size: 0.62rem; }
+    .rec .what { font-weight: 700; font-size: 0.92rem; }
+    .rec .where { color: var(--ink-2); font-size: 0.8rem; }
+    .rec .val { text-align: right; font-weight: 700; font-size: 0.9rem; }
+    .rec .val small { display: block; font-weight: 500; color: var(--ink-2); font-size: 0.72rem; }
+    .tag { font-size: 0.68rem; font-weight: 700; color: var(--ink-2); background: var(--surface-2); padding: 1px 6px; border-radius: 4px; margin-left: 6px; vertical-align: 1px; }
+    .pos { color: var(--good); } .neg { color: var(--bad); }
+
+    /* Detail */
+    .stack { display: flex; height: 18px; border-radius: 4px; overflow: hidden; gap: 2px; margin: 10px 0 10px; background: var(--surface); }
+    .stack div { height: 100%; min-width: 0; }
+    .stack div:first-child { border-radius: 4px 0 0 4px; } .stack div:last-child { border-radius: 0 4px 4px 0; }
+    table.out { width: 100%; border-collapse: collapse; font-size: 0.82rem; }
+    table.out td { padding: 3px 0; }
+    table.out td:last-child { text-align: right; font-variant-numeric: tabular-nums; font-weight: 600; }
+    table.out .sw { width: 10px; height: 10px; border-radius: 3px; display: inline-block; margin-right: 7px; vertical-align: -1px; }
+    .sect { font-size: 0.7rem; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--ink-2); margin: 16px 0 6px; }
+    ul.checks, ul.why, ul.notes { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; font-size: 0.82rem; }
+    ul.checks li { display: grid; grid-template-columns: 18px 1fr; gap: 6px; }
+    ul.checks .ic { font-weight: 800; }
+    ul.checks .ok .ic { color: var(--good); } ul.checks .flag .ic { color: var(--warn); }
+    ul.why li, ul.notes li { background: var(--surface-2); border-radius: 8px; padding: 7px 9px; color: var(--ink); }
+    ul.why b { display: block; font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--ink-2); }
+
+    /* Tables */
+    table.data { width: 100%; border-collapse: collapse; font-size: 0.78rem; }
+    table.data th { text-align: left; font-size: 0.66rem; font-weight: 700; color: var(--ink-2); text-transform: uppercase; letter-spacing: 0.04em; padding: 6px 4px; border-bottom: 1px solid var(--line); }
+    table.data td { padding: 7px 4px; border-bottom: 1px solid var(--grid); font-variant-numeric: tabular-nums; white-space: nowrap; }
+    .scroll-x { overflow-x: auto; }
+    table.data tr:last-child td { border-bottom: 0; }
+    table.data .r { text-align: right; }
+    table.data tbody tr { cursor: pointer; }
+    table.data tbody tr:hover td { background: var(--surface-2); }
+
+    /* Hitter */
+    .hitter-head { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 10px; align-items: baseline; }
+    .hitter-head h3 { font-size: 1.15rem; }
+    .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 12px 0; }
+    .stat { background: var(--surface-2); border-radius: 10px; padding: 8px 10px; }
+    .stat span { display: block; font-size: 0.68rem; text-transform: uppercase; letter-spacing: 0.04em; color: var(--ink-2); font-weight: 700; }
+    .stat strong { font-size: 1rem; font-variant-numeric: tabular-nums; }
+    .pct { display: grid; grid-template-columns: 1fr 52px 110px; gap: 8px; align-items: center; font-size: 0.78rem; padding: 3px 0; }
+    .pct .track { height: 6px; background: var(--surface-2); border-radius: 3px; position: relative; }
+    .pct .fill { position: absolute; left: 0; top: 0; bottom: 0; background: var(--accent); border-radius: 3px; }
+    .pct .mid { position: absolute; left: 50%; top: -3px; bottom: -3px; width: 1px; background: var(--axis); }
+    .pct .v { text-align: right; font-variant-numeric: tabular-nums; font-weight: 600; }
+
+    footer.note { color: var(--ink-2); font-size: 0.8rem; padding: 16px 0 40px; max-width: 900px; }
+    footer.note h4 { color: var(--ink); margin: 0 0 4px; font-size: 0.85rem; }
+    .loading { padding: 60px 0; text-align: center; color: var(--ink-2); }
+    .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+    details.table-view { margin-top: 10px; font-size: 0.8rem; }
+    details.table-view summary { cursor: pointer; color: var(--accent); font-weight: 600; }
+
+    @media (max-width: 1100px) {
+      main.grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+      .col-c { grid-column: 1 / -1; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 18px; align-items: start; }
+      .col-c .card + .card { margin-top: 0; }
+    }
+    @media (max-width: 760px) {
+      main.grid, .col-c { grid-template-columns: minmax(0, 1fr); }
+      .card { padding: 14px; }
+      .wrap { padding: 0 12px; }
+      .verdict { grid-template-columns: minmax(0, 1fr); }
+      .verdict-side { text-align: left; }
+      .meta { text-align: left; }
+      .controls { position: static; }
+    }
+    @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+  </style>
+</head>
+<body>
+  <header class="top">
+    <div class="wrap top-inner">
+      <div>
+        <a class="back" href="../index.html#projects">← Hannah Zeilstra · Portfolio</a>
+        <h1>Pregame Pitch-Calling Dashboard</h1>
+        <p class="sub">What should Jacob Misiorowski throw? A neural network scores every pitch at every location, live in your browser.</p>
+      </div>
+      <div class="meta" id="meta"></div>
+    </div>
+  </header>
+
+  <div class="controls" role="region" aria-label="Situation controls">
+    <div class="wrap controls-inner">
+      <div class="ctl"><span class="lbl" id="lbl-batter">Hitter</span><div class="batters" id="batters" role="group" aria-labelledby="lbl-batter"></div></div>
+      <div class="ctl"><span class="lbl" id="lbl-balls">Balls</span><div class="seg" id="balls" role="group" aria-labelledby="lbl-balls"></div></div>
+      <div class="ctl"><span class="lbl" id="lbl-strikes">Strikes</span><div class="seg" id="strikes" role="group" aria-labelledby="lbl-strikes"></div></div>
+      <div class="ctl"><span class="lbl" id="lbl-outs">Outs</span><div class="seg" id="outs" role="group" aria-labelledby="lbl-outs"></div></div>
+      <div class="ctl"><span class="lbl" id="lbl-bases">Runners</span>
+        <svg class="diamond" viewBox="0 0 64 50" role="group" aria-labelledby="lbl-bases" id="diamond">
+          <g class="base" data-base="1" role="button" tabindex="0" aria-label="Runner on first"><rect x="44" y="20" width="13" height="13" transform="rotate(45 50.5 26.5)" rx="1.5" /></g>
+          <g class="base" data-base="2" role="button" tabindex="0" aria-label="Runner on second"><rect x="25.5" y="3" width="13" height="13" transform="rotate(45 32 9.5)" rx="1.5" /></g>
+          <g class="base" data-base="3" role="button" tabindex="0" aria-label="Runner on third"><rect x="7" y="20" width="13" height="13" transform="rotate(45 13.5 26.5)" rx="1.5" /></g>
+          <path d="M28 44 L36 44 L36 48 L32 50 L28 48 Z" fill="var(--axis)" />
+        </svg>
+      </div>
+      <div class="ctl"><label class="lbl" for="command">Command (miss size)</label>
+        <div class="slider"><input type="range" id="command" min="0" max="0.8" step="0.05" value="0" /><output id="command-out" for="command"></output></div>
+      </div>
+      <div class="ctl"><span class="lbl" id="lbl-view">View</span><div class="seg" id="view" role="group" aria-labelledby="lbl-view"></div></div>
+      <div class="ctl"><span class="lbl">Quick situations</span><div class="presets" id="presets"></div></div>
+    </div>
+  </div>
+
+  <div class="wrap">
+    <div id="app" class="loading">Loading the model…</div>
+  </div>
+
+  <div class="wrap">
+    <footer class="note">
+      <h4>How this works</h4>
+      <p>A neural network (TensorFlow/Keras MLP, 60,746 weights) trained on about 2 million 2024–26 Statcast pitches predicts each pitch's outcome — ball, called strike, whiff, foul, or six levels of contact quality — from what's known before it's thrown: the count, outs and runners, the hitter's swing and contact profile, the pitcher's arsenal for that pitch type, and the location. Each outcome is valued in runs for the count and base-out state, so <strong>runs saved / 100</strong> means runs saved per 100 pitches compared with an average pitch in that exact situation (positive is good for the pitcher).</p>
+      <p>A call is a pitch type plus a zone, scored at the spot this pitcher usually hits in that zone. Only zones that get at least 5% of his pitches of that type can be recommended. The verdict compares the best call with the call he actually throws most in this count to this side: an edge under 0.015 runs per pitch is neutral, 0.015+ is recommended, and 0.027+ is flagged as a batter weakness to attack. The <strong>command</strong> slider averages each target over a miss of that size (1 standard deviation); at 0 it assumes perfect command, as the original notebook did.</p>
+      <p><strong>Confidence</strong> is a plain count of warning signs: thin pitch history, a zone he rarely throws that pitch to, fewer than 8 PA of hitter history there, a call that only works with pinpoint command, or no aim point of his own. The hitter's xwOBA by zone is actual Statcast results (not the model), blended toward league average when samples are small.</p>
+      <p><strong>Checked against the source notebook:</strong> given the same inputs, this page reproduces the notebook's predictions (within 0.000001) and its call sheets for all 25 published situations. The live page uses one snapshot of each player's profile (as of their most recent meeting, shown at the top) for every count, while the notebook took each situation's profile from a different game; with that change, 20 of the 25 published top calls stay the same. Model, data and analysis by Hannah Zeilstra.</p>
+    </footer>
+  </div>
+
+  <script>(function () { var t = new URLSearchParams(location.search).get('theme'); if (t === 'light' || t === 'dark') document.documentElement.dataset.theme = t; })();</script>
+  <script src="model.js"></script>
+  <script src="data.js"></script>
+  <script src="engine.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

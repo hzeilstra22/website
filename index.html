@@ -1,0 +1,452 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Hannah Zeilstra — Data Science &amp; Sports Analytics</title>
+  <meta name="description" content="Hannah Zeilstra is a Data Science student at Lipscomb University working in basketball and baseball analytics: Python pipelines, clustering models, and broadcast-ready insights." />
+  <style>
+    :root {
+      --bg: #fbfaf7;
+      --surface: #ffffff;
+      --text: #1d1d1f;
+      --muted: #5f6368;
+      --border: #e6e3dc;
+      --accent: #2f5d8a;
+      --accent-soft: #e8eff6;
+      --radius: 14px;
+      --max: 1080px;
+      --font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      --serif: Georgia, "Iowan Old Style", "Times New Roman", serif;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #121315;
+        --surface: #1b1d20;
+        --text: #ececec;
+        --muted: #a3a7ad;
+        --border: #2c2f33;
+        --accent: #8ab4e0;
+        --accent-soft: #1f2a36;
+      }
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; scroll-padding-top: 72px; }
+    body {
+      margin: 0;
+      font-family: var(--font);
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+    a { color: var(--accent); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    img { max-width: 100%; display: block; }
+    .container { max-width: var(--max); margin: 0 auto; padding: 0 24px; }
+
+    /* Skip link */
+    .skip { position: absolute; left: -999px; top: 8px; background: var(--accent); color: #fff; padding: 8px 12px; border-radius: 8px; z-index: 100; }
+    .skip:focus { left: 8px; }
+
+    /* Nav */
+    header.nav {
+      position: sticky; top: 0; z-index: 50;
+      background: color-mix(in srgb, var(--bg) 88%, transparent);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border);
+    }
+    .nav-inner { display: flex; align-items: center; justify-content: space-between; height: 64px; }
+    .logo { font-family: var(--serif); font-size: 1.25rem; font-weight: 700; color: var(--text); }
+    .logo:hover { text-decoration: none; }
+    .nav-links { display: flex; gap: 28px; list-style: none; margin: 0; padding: 0; }
+    .nav-links a { color: var(--muted); font-size: 0.95rem; font-weight: 500; }
+    .nav-links a:hover { color: var(--text); text-decoration: none; }
+    .menu-btn { display: none; background: none; border: 1px solid var(--border); border-radius: 8px; padding: 6px 10px; color: var(--text); font-size: 1rem; cursor: pointer; }
+
+    /* Hero */
+    .hero { padding: 96px 0 72px; }
+    .eyebrow { color: var(--accent); font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; font-size: 0.8rem; margin: 0 0 12px; }
+    .hero h1 { font-family: var(--serif); font-size: clamp(2.4rem, 5.5vw, 4rem); line-height: 1.1; margin: 0 0 20px; letter-spacing: -0.01em; }
+    .hero p.lead { font-size: 1.2rem; color: var(--muted); max-width: 640px; margin: 0 0 32px; }
+    .btns { display: flex; gap: 12px; flex-wrap: wrap; }
+    .btn { display: inline-block; padding: 12px 22px; border-radius: 999px; font-weight: 600; font-size: 0.95rem; border: 1px solid var(--accent); }
+    .btn-primary { background: var(--accent); color: var(--bg); }
+    .btn-secondary { color: var(--accent); }
+    .btn:hover { text-decoration: none; opacity: 0.9; }
+
+    /* Sections */
+    section { padding: 72px 0; border-top: 1px solid var(--border); }
+    h2 { font-family: var(--serif); font-size: 2rem; margin: 0 0 32px; }
+    .about-grid { display: grid; grid-template-columns: 220px 1fr; gap: 48px; align-items: start; }
+    .avatar {
+      width: 220px; height: 220px; border-radius: 50%;
+      background: var(--accent-soft); color: var(--accent);
+      display: flex; align-items: center; justify-content: center;
+      font-family: var(--serif); font-size: 4rem; font-weight: 700;
+      object-fit: cover;
+    }
+    .about-text p { margin: 0 0 16px; font-size: 1.05rem; }
+    .facts { display: flex; flex-wrap: wrap; gap: 24px; margin-top: 24px; color: var(--muted); font-size: 0.95rem; }
+    .facts strong { color: var(--text); display: block; font-size: 1rem; }
+
+    /* Projects */
+    .projects { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 24px; }
+    .card {
+      background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+      overflow: hidden; display: flex; flex-direction: column;
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+    .card:hover { transform: translateY(-3px); box-shadow: 0 10px 30px rgba(0,0,0,0.08); }
+    .card-thumb { aspect-ratio: 16 / 9; background: var(--accent-soft); display: flex; align-items: flex-end; justify-content: center; gap: 6px; padding: 24px 32px 0; }
+    .card-thumb span { flex: 1; background: var(--accent); opacity: 0.75; border-radius: 4px 4px 0 0; }
+    .card-thumb.svg { padding: 0; align-items: stretch; }
+    .card-thumb svg { width: 100%; height: 100%; color: var(--accent); }
+    .card-meta { color: var(--muted); font-size: 0.8rem; font-weight: 600; margin: 0 0 6px; }
+    .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 16px; margin-top: 48px; }
+    .stat { border-left: 3px solid var(--accent); padding: 4px 0 4px 16px; }
+    .stat strong { display: block; font-family: var(--serif); font-size: 1.8rem; line-height: 1.2; }
+    .stat span { color: var(--muted); font-size: 0.9rem; }
+    .timeline ul { margin: 6px 0 0; padding-left: 18px; color: var(--muted); }
+    .timeline-group { margin: 0 0 16px; font-size: 1.1rem; }
+    .timeline + .timeline-group { margin-top: 16px; }
+    .card-body { padding: 22px; display: flex; flex-direction: column; flex: 1; }
+    .card h3 { margin: 0 0 8px; font-size: 1.15rem; }
+    .card p { margin: 0 0 16px; color: var(--muted); font-size: 0.95rem; flex: 1; }
+    .tags { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 16px; }
+    .tag { font-size: 0.75rem; font-weight: 600; padding: 4px 10px; border-radius: 999px; background: var(--accent-soft); color: var(--accent); }
+    .card-links { display: flex; gap: 16px; font-weight: 600; font-size: 0.9rem; }
+
+    /* Skills */
+    .skills { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 24px; }
+    .skill-group { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 22px; }
+    .skill-group h3 { margin: 0 0 12px; font-size: 1rem; }
+    .skill-group ul { margin: 0; padding-left: 18px; color: var(--muted); }
+
+    /* Timeline */
+    .timeline { list-style: none; margin: 0; padding: 0; border-left: 2px solid var(--border); }
+    .timeline li { position: relative; padding: 0 0 32px 28px; }
+    .timeline li::before { content: ""; position: absolute; left: -7px; top: 6px; width: 12px; height: 12px; border-radius: 50%; background: var(--accent); }
+    .timeline .when { color: var(--muted); font-size: 0.85rem; font-weight: 600; }
+    .timeline h3 { margin: 2px 0 4px; font-size: 1.1rem; }
+    .timeline p { margin: 0; color: var(--muted); }
+
+    /* Contact */
+    .contact { text-align: center; }
+    .contact p { color: var(--muted); max-width: 520px; margin: 0 auto 28px; font-size: 1.05rem; }
+    .contact .btns { justify-content: center; }
+
+    footer { padding: 32px 0; border-top: 1px solid var(--border); color: var(--muted); font-size: 0.85rem; text-align: center; }
+
+    /* Responsive */
+    @media (max-width: 720px) {
+      .menu-btn { display: block; }
+      .nav-links {
+        display: none; position: absolute; top: 64px; left: 0; right: 0;
+        flex-direction: column; gap: 0; background: var(--bg); border-bottom: 1px solid var(--border);
+      }
+      .nav-links.open { display: flex; }
+      .nav-links a { display: block; padding: 14px 24px; }
+      .about-grid { grid-template-columns: 1fr; gap: 28px; }
+      .avatar { width: 160px; height: 160px; font-size: 3rem; }
+      .hero { padding: 64px 0 48px; }
+      section { padding: 56px 0; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      .card { transition: none; }
+    }
+  </style>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+
+  <header class="nav">
+    <div class="container nav-inner">
+      <a href="#top" class="logo">Hannah Zeilstra</a>
+      <button class="menu-btn" aria-expanded="false" aria-controls="nav-links" aria-label="Toggle menu">☰</button>
+      <ul class="nav-links" id="nav-links">
+        <li><a href="#about">About</a></li>
+        <li><a href="#projects">Projects</a></li>
+        <li><a href="#skills">Skills</a></li>
+        <li><a href="#experience">Experience</a></li>
+        <li><a href="#contact">Contact</a></li>
+      </ul>
+    </div>
+  </header>
+
+  <main id="main">
+    <!-- HERO -->
+    <div class="hero container" id="top">
+      <p class="eyebrow">Data Science · Sports Analytics</p>
+      <h1>Hi, I'm Hannah.<br />I turn game data into stories coaches and broadcasters can use.</h1>
+      <p class="lead">
+        I'm a Data Science student at Lipscomb University with 4+ years in sports analytics.
+        I build Python pipelines, clustering models, and player-performance metrics for
+        college basketball and baseball.
+      </p>
+      <div class="btns">
+        <a class="btn btn-primary" href="#projects">View my work</a>
+        <a class="btn btn-secondary" href="Hannah_Zeilstra_Resume%20copy.pdf" target="_blank" rel="noopener">Download resume</a>
+      </div>
+      <div class="stats">
+        <div class="stat"><strong>4+ years</strong><span>in sports analytics</span></div>
+        <div class="stat"><strong>4.0 GPA</strong><span>B.S. Data Science</span></div>
+        <div class="stat"><strong>5,000+</strong><span>followers for my stat breakdowns</span></div>
+        <div class="stat"><strong>4 sports</strong><span>tracked live in game operations</span></div>
+      </div>
+    </div>
+
+    <!-- ABOUT -->
+    <section id="about">
+      <div class="container about-grid">
+        <!-- To use a photo: replace this div with <img class="avatar" src="photo.jpg" alt="Hannah Zeilstra"> -->
+        <div class="avatar" aria-hidden="true">HZ</div>
+        <div class="about-text">
+          <h2>About me</h2>
+          <p>
+            Hi, I'm Hannah Zeilstra, a senior Data Science major at Lipscomb University, Rapsodo-certified SABR member, 
+            and former ten-year softball player. Armed with Python, SQL, and Excel, I’ve built performance pipelines 
+            for collegiate coaching staffs, written broadcast game notes for CBB Analytics, and grown a 5,000+ follower 
+            community around baseball data. I’m passionate about sitting at the intersection of analytics and 
+            coaching, translating complex numbers into simple, winning decisions.
+          </p>
+          <div class="facts">
+            <div><strong>Studying</strong>B.S. Data Science, Lipscomb University</div>
+            <div><strong>Based in</strong>Nashville, TN</div>
+            <div><strong>Member</strong>SABR · Rapsodo certified</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- PROJECTS -->
+    <section id="projects">
+      <div class="container">
+        <h2>Projects</h2>
+        <div class="projects">
+
+          <article class="card">
+            <div class="card-thumb" aria-hidden="true"><span style="height:92%"></span><span style="height:46%"></span><span style="height:42%"></span><span style="height:34%"></span><span style="height:22%"></span><span style="height:16%"></span><span style="height:14%"></span><span style="height:8%"></span></div>
+            <div class="card-body">
+              <p class="card-meta">Machine learning · 2026</p>
+              <h3>Pitch Outcome Model &amp; Pregame Call Sheets</h3>
+              <p>A neural network trained on about 2 million Statcast pitches (2024–2026) that predicts each pitch's outcome, from ball or whiff to the quality of contact, using only what's known before it's thrown. Batter and pitcher profiles come only from earlier games so there's no data leakage, and pitch-physics features include approach angle, induced break, spin efficiency, and tunneling.</p>
+              <p>I turned the predictions into expected run value and built a case study interactive dashboard that runs the model live in the browser. Pick a hitter (Ohtani, Freeman, Betts, Tucker, or Smith), any count, outs, and runners, and it recommends what Jacob Misiorowski should throw, with heat maps for every pitch and a confidence check on each call.</p>
+              <div class="tags"><span class="tag">Python</span><span class="tag">TensorFlow / Keras</span><span class="tag">JavaScript</span><span class="tag">Statcast</span><span class="tag">Run value</span></div>
+              <div class="card-links"><a href="pitch-dashboard/index.html">Open the interactive dashboard →</a></div>
+            </div>
+          </article>
+
+          <article class="card">
+            <div class="card-thumb svg" aria-hidden="true">
+              <svg viewBox="0 0 320 180" fill="currentColor">
+                <g opacity=".85"><circle cx="70" cy="60" r="7"/><circle cx="90" cy="48" r="7"/><circle cx="82" cy="78" r="7"/><circle cx="58" cy="85" r="7"/><circle cx="100" cy="70" r="7"/></g>
+                <g opacity=".55"><circle cx="210" cy="50" r="7"/><circle cx="232" cy="62" r="7"/><circle cx="220" cy="80" r="7"/><circle cx="246" cy="42" r="7"/><circle cx="200" cy="70" r="7"/></g>
+                <g opacity=".3"><circle cx="150" cy="130" r="7"/><circle cx="170" cy="142" r="7"/><circle cx="135" cy="148" r="7"/><circle cx="160" cy="118" r="7"/><circle cx="182" cy="126" r="7"/></g>
+              </svg>
+            </div>
+            <div class="card-body">
+              <p class="card-meta">CBB Analytics · 2025–2026</p>
+              <h3>Team Playstyle Similarity Model</h3>
+              <p>A Python package that finds the most similar college basketball team-seasons from 2020–21 to 2025–26 using cosine similarity. It also uses K-Means and PCA to group teams into shooting, playstyle, and defensive archetypes, giving broadcasters quick comparisons and matchup context.</p>
+              <div class="tags"><span class="tag">Python</span><span class="tag">K-Means</span><span class="tag">PCA</span><span class="tag">Plotly</span></div>
+              <div class="card-links"><a href="https://github.com/hzeilstra22/cbb_similarity" target="_blank" rel="noopener">Code on GitHub →</a></div>
+            </div>
+          </article>
+
+          <article class="card">
+            <div class="card-thumb svg" aria-hidden="true">
+              <svg viewBox="0 0 320 180" fill="none" stroke="currentColor" stroke-width="4" stroke-linejoin="round">
+                <path d="M160 160 L230 90 L160 20 L90 90 Z" opacity=".85"/>
+                <g fill="currentColor" stroke="none" opacity=".85">
+                  <rect x="153" y="153" width="14" height="14" transform="rotate(45 160 160)"/>
+                  <rect x="223" y="83" width="14" height="14" transform="rotate(45 230 90)"/>
+                  <rect x="153" y="13" width="14" height="14" transform="rotate(45 160 20)"/>
+                  <rect x="83" y="83" width="14" height="14" transform="rotate(45 90 90)"/>
+                </g>
+                <circle cx="160" cy="95" r="9" opacity=".5"/>
+              </svg>
+            </div>
+            <div class="card-body">
+              <p class="card-meta">Personal project · 2026</p>
+              <h3>MLB Game Simulator</h3>
+              <p>A pitch-by-pitch MLB game simulator built on Statcast-style player tendencies. It models pitches, swings, contact, batted balls, baserunning, stolen bases, pitcher fatigue, and bullpen changes, and it can play one game in a desktop app or run the full 2025 season.</p>
+              <div class="tags"><span class="tag">Python</span><span class="tag">Simulation</span><span class="tag">Statcast</span><span class="tag">Tkinter</span></div>
+              <div class="card-links"><a href="https://github.com/hzeilstra22/mlb-simulator" target="_blank" rel="noopener">Code on GitHub →</a></div>
+            </div>
+          </article>
+
+          <article class="card">
+            <div class="card-thumb" aria-hidden="true"><span style="height:40%"></span><span style="height:70%"></span><span style="height:55%"></span><span style="height:90%"></span><span style="height:65%"></span></div>
+            <div class="card-body">
+              <p class="card-meta">Lipscomb Men's Basketball · 2025–Present</p>
+              <h3>Player Performance Pipeline</h3>
+              <p>A custom Python pipeline that replaced the team's Google Sheets workflow. It calculates every player efficiency rating and per-possession stat for the coaching staff.</p>
+              <div class="tags"><span class="tag">Python</span><span class="tag">Automation</span><span class="tag">Efficiency metrics</span></div>
+            </div>
+          </article>
+
+          <article class="card">
+            <div class="card-thumb svg" aria-hidden="true">
+              <svg viewBox="0 0 320 180" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round">
+                <path d="M20 150 Q 160 -30 300 150" opacity=".85"/>
+                <path d="M20 150 Q 150 10 290 120" opacity=".5"/>
+                <path d="M20 150 Q 140 50 280 90" opacity=".3"/>
+              </svg>
+            </div>
+            <div class="card-body">
+              <p class="card-meta">Sports Media Technology · 2025</p>
+              <h3>Baseball Data Challenge</h3>
+              <p>On a four-person team, I cleaned, merged, and visualized complex player-tracking data to find actionable patterns, then helped write a professional report on what we found.</p>
+              <div class="tags"><span class="tag">pandas</span><span class="tag">NumPy</span><span class="tag">Matplotlib</span><span class="tag">Tracking data</span></div>
+            </div>
+          </article>
+
+          <article class="card">
+            <div class="card-thumb" aria-hidden="true"><span style="height:30%"></span><span style="height:45%"></span><span style="height:60%"></span><span style="height:78%"></span><span style="height:95%"></span></div>
+            <div class="card-body">
+              <p class="card-meta">Independent · 2020–2024</p>
+              <h3>Baseball Stat Breakdowns</h3>
+              <p>Custom visual breakdowns of player rankings, performance, and team strategy built from Baseball Savant and FanGraphs data. They grew my audience to 5,000+ followers.</p>
+              <div class="tags"><span class="tag">Baseball Savant</span><span class="tag">FanGraphs</span><span class="tag">Data viz</span></div>
+              <div class="card-links"><a href="https://www.instagram.com/diamond_data/" target="_blank" rel="noopener">See it on Instagram (@diamond_data) →</a></div>
+            </div>
+          </article>
+
+        </div>
+      </div>
+    </section>
+
+    <!-- SKILLS -->
+    <section id="skills">
+      <div class="container">
+        <h2>Skills</h2>
+        <div class="skills">
+          <div class="skill-group">
+            <h3>Programming &amp; Data</h3>
+            <ul><li>Python (pandas, NumPy, scikit-learn)</li><li>Matplotlib, Seaborn, Plotly</li><li>R</li><li>SQL &amp; BigQuery</li><li>Tableau</li><li>Git &amp; GitHub</li><li>Microsoft Office</li></ul>
+          </div>
+          <div class="skill-group">
+            <h3>Analytics</h3>
+            <ul><li>Statistical modeling</li><li>Neural networks (TensorFlow / Keras)</li><li>Logistic regression &amp; model evaluation</li><li>Expected run value &amp; pitch-calling models</li><li>K-Means clustering, PCA &amp; cosine similarity</li><li>Game simulation</li><li>Player efficiency &amp; per-possession metrics</li><li>Automated data pipelines</li></ul>
+          </div>
+          <div class="skill-group">
+            <h3>Sports Tools</h3>
+            <ul><li>Rapsodo (Baseball Pitching Certification)</li><li>Pitching &amp; hitting metrics (spin, break, exit velocity)</li><li>Statcast</li><li>Baseball Savant</li><li>FanGraphs</li></ul>
+          </div>
+          <div class="skill-group">
+            <h3>Communication &amp; Web</h3>
+            <ul><li>Broadcast pregame notes</li><li>Written analytical reports</li><li>Podcast &amp; video content</li><li>HTML, CSS, JavaScript</li></ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- EXPERIENCE -->
+    <section id="experience">
+      <div class="container">
+        <h2>Experience &amp; Education</h2>
+        <h3 class="timeline-group">Experience</h3>
+        <ul class="timeline">
+          <li>
+            <span class="when">2026 — Present</span>
+            <h3>Basketball Intelligence Analytics Intern · Wisely Optimize</h3>
+            <ul>
+              <li>Build Python scripts that deliver custom insights for clients as an analytics consultant.</li>
+              <li>Lead podcast and video content to grow the business.</li>
+            </ul>
+          </li>
+          <li>
+            <span class="when">2025 — Present</span>
+            <h3>Data Analyst · Lipscomb Men's Basketball</h3>
+            <ul>
+              <li>Converted Google Sheets workflows into a Python pipeline for all player efficiency and per-possession calculations.</li>
+            </ul>
+          </li>
+          <li>
+            <span class="when">Aug 2025 — Feb 2026</span>
+            <h3>Softball Manager · Lipscomb University</h3>
+            <ul>
+              <li>Ran Rapsodo technology to capture hitting and pitching metrics, then cleaned and analyzed the data to evaluate player performance and spot trends.</li>
+              <li>Worked with coaches to turn metrics like spin efficiency, vertical/horizontal break, and exit velocity into actionable feedback for athletes.</li>
+            </ul>
+          </li>
+          <li>
+            <span class="when">2025 — 2026</span>
+            <h3>Basketball Data Analyst · CBB Analytics</h3>
+            <ul>
+              <li>Built a K-Means clustering model to compare team playstyles and add matchup context.</li>
+              <li>Wrote pregame notes on player trends, team tendencies, and efficiency, turning analytics into storylines for broadcasters.</li>
+            </ul>
+          </li>
+          <li>
+            <span class="when">2024 — 2025</span>
+            <h3>Game Operations · Carroll College Athletics</h3>
+            <ul>
+              <li>Recorded live game statistics for soccer, football, basketball, and softball.</li>
+              <li>Relayed key analytical information to team partners in real time.</li>
+            </ul>
+          </li>
+          <li>
+            <span class="when">2021 — 2024</span>
+            <h3>Chapter President · Business Professionals of America</h3>
+            <ul>
+              <li>Ran chapter meetings, activities, and travel logistics. Received the Ambassador Torch Award for professionalism and leadership (2023).</li>
+            </ul>
+          </li>
+        </ul>
+
+        <h3 class="timeline-group">Education</h3>
+        <ul class="timeline">
+          <li>
+            <span class="when">2025 — Anticipated 2027</span>
+            <h3>B.S. Data Science · Lipscomb University</h3>
+            <p>Nashville, Tennessee · GPA 4.0</p>
+          </li>
+          <li>
+            <span class="when">2024 — 2025</span>
+            <h3>B.A. Data Science &amp; Computer Science · Carroll College</h3>
+            <p>Helena, Montana · GPA 4.0</p>
+          </li>
+          <li>
+            <span class="when">2022 — 2024</span>
+            <h3>North Idaho College</h3>
+          </li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- CONTACT -->
+    <section id="contact" class="contact">
+      <div class="container">
+        <h2>Let's connect</h2>
+        <p>I'm always up for talking about sports analytics, data projects, or new opportunities. Reach out anytime.</p>
+        <div class="btns">
+          <a class="btn btn-primary" href="https://www.linkedin.com/in/hannah-zeilstra-475a46311/" target="_blank" rel="noopener">Connect on LinkedIn</a>
+          <a class="btn btn-secondary" href="https://github.com/hzeilstra22" target="_blank" rel="noopener">GitHub</a>
+          <a class="btn btn-secondary" href="Hannah_Zeilstra_Resume%20copy.pdf" target="_blank" rel="noopener">Resume</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container">© <span id="year"></span> Hannah Zeilstra</div>
+  </footer>
+
+  <script>
+    document.getElementById('year').textContent = new Date().getFullYear();
+    const btn = document.querySelector('.menu-btn');
+    const links = document.getElementById('nav-links');
+    btn.addEventListener('click', () => {
+      const open = links.classList.toggle('open');
+      btn.setAttribute('aria-expanded', open);
+    });
+    links.addEventListener('click', e => {
+      if (e.target.tagName === 'A') { links.classList.remove('open'); btn.setAttribute('aria-expanded', 'false'); }
+    });
+  </script>
+</body>
+</html>
