@@ -66,10 +66,14 @@
     .menu-btn { display: none; background: none; border: 1px solid var(--border); border-radius: 8px; padding: 6px 10px; color: var(--text); font-size: 1rem; cursor: pointer; }
 
     /* Hero */
-    .hero { padding: 96px 0 72px; }
-    .eyebrow { color: var(--accent); font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; font-size: 0.8rem; margin: 0 0 12px; }
-    .hero h1 { font-family: var(--serif); font-size: clamp(2.4rem, 5.5vw, 4rem); line-height: 1.1; margin: 0 0 20px; letter-spacing: -0.01em; }
-    .hero p.lead { font-size: 1.2rem; color: var(--muted); max-width: 640px; margin: 0 0 32px; }
+    .hero { padding: 96px 0 72px; text-align: center; }
+    .hero-title { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 32px; margin: 0 0 20px; }
+    .hero-title .hero-side { color: var(--accent); font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; font-size: 0.85rem; }
+    .hero-title .hero-side:first-child { text-align: right; }
+    .hero-title .hero-side:last-child { text-align: left; }
+    .hero h1 { font-family: var(--serif); font-size: clamp(2.4rem, 5.5vw, 4rem); line-height: 1.1; margin: 0; letter-spacing: -0.01em; }
+    .hero p.lead { font-size: 1.2rem; color: var(--muted); max-width: 640px; margin: 0 auto 32px; }
+    .hero .btns { justify-content: center; }
     .btns { display: flex; gap: 12px; flex-wrap: wrap; }
     .btn { display: inline-block; padding: 12px 22px; border-radius: 999px; font-weight: 600; font-size: 0.95rem; border: 1px solid var(--accent); }
     .btn-primary { background: var(--accent); color: var(--bg); }
@@ -104,10 +108,6 @@
     .card-thumb.svg { padding: 0; align-items: stretch; }
     .card-thumb svg { width: 100%; height: 100%; color: var(--accent); }
     .card-meta { color: var(--muted); font-size: 0.8rem; font-weight: 600; margin: 0 0 6px; }
-    .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 16px; margin-top: 48px; }
-    .stat { border-left: 3px solid var(--accent); padding: 4px 0 4px 16px; }
-    .stat strong { display: block; font-family: var(--serif); font-size: 1.8rem; line-height: 1.2; }
-    .stat span { color: var(--muted); font-size: 0.9rem; }
     .timeline ul { margin: 6px 0 0; padding-left: 18px; color: var(--muted); }
     .timeline-group { margin: 0 0 16px; font-size: 1.1rem; }
     .timeline + .timeline-group { margin-top: 16px; }
@@ -151,6 +151,9 @@
       .about-grid { grid-template-columns: 1fr; gap: 28px; }
       .avatar { width: 160px; height: 160px; font-size: 3rem; }
       .hero { padding: 64px 0 48px; }
+      .hero-title { grid-template-columns: auto auto; justify-content: center; gap: 8px 20px; }
+      .hero-title h1 { grid-column: 1 / -1; grid-row: 1; }
+      .hero-title .hero-side:first-child, .hero-title .hero-side:last-child { text-align: center; }
       section { padding: 56px 0; }
     }
     @media (prefers-reduced-motion: reduce) {
@@ -179,23 +182,15 @@
   <main id="main">
     <!-- HERO -->
     <div class="hero container" id="top">
-      <p class="eyebrow">Data Science · Sports Analytics</p>
-      <h1>Hi, I'm Hannah.<br />I build predictive models and data pipelines that turn data into winning decisions.</h1>
-      <p class="lead">
-        I'm a Data Science student at Lipscomb University and former 10-year softball player 
-        with 4+ years of sports analytics experience. From neural-network pitch modeling on 
-        2M+ Statcast pitches to automated team efficiency pipelines, I bridge quantitative R&D 
-        and on-field coaching strategy.
-      </p>
+      <div class="hero-title">
+        <span class="hero-side">Data Science Major</span>
+        <h1>Hannah Zeilstra</h1>
+        <span class="hero-side">Former Athlete</span>
+      </div>
+      <p class="lead">I build predictive models and data pipelines that turn sports data into winning decisions.</p>
       <div class="btns">
         <a class="btn btn-primary" href="#projects">View my work</a>
         <a class="btn btn-secondary" href="Hannah_Zeilstra_Resume%20copy.pdf" target="_blank" rel="noopener">Download resume</a>
-      </div>
-      <div class="stats">
-        <div class="stat"><strong>4+ years</strong><span>in sports analytics</span></div>
-        <div class="stat"><strong>4.0 GPA</strong><span>B.S. Data Science</span></div>
-        <div class="stat"><strong>5,000+</strong><span>followers for my stat breakdowns</span></div>
-        <div class="stat"><strong>4 sports</strong><span>tracked live in game operations</span></div>
       </div>
     </div>
 
@@ -203,15 +198,15 @@
     <section id="about">
       <div class="container about-grid">
         <!-- To use a photo: replace this div with <img class="avatar" src="photo.jpg" alt="Hannah Zeilstra"> -->
-        <div class="avatar" aria-hidden="true">HZ</div>
+        <img class="avatar" src='headshot.png' alt="Hannah Zeilstra" />
         <div class="about-text">
           <h2>About me</h2>
           <p>
             Hi, I'm Hannah Zeilstra, a senior Data Science major at Lipscomb University, Rapsodo-certified SABR member, 
             and former ten-year softball player. Armed with Python, SQL, and Excel, I’ve built performance pipelines 
-            for collegiate coaching staffs, written broadcast game notes for CBB Analytics, and grown a 5,000+ follower 
-            community around baseball data. I’m passionate about sitting at the intersection of analytics and 
-            coaching, translating complex numbers into simple, winning decisions.
+            for collegiate coaching staffs, written broadcast game notes for CBB Analytics, and used custom Python/Excel valuation
+            models to win my 2026 Ottoneu fantasy baseball championship. I’m passionate about sitting at the intersection 
+            of analytics and coaching, translating complex numbers into simple, winning decisions.
           </p>
           <div class="facts">
             <div><strong>Studying</strong>B.S. Data Science, Lipscomb University</div>
@@ -233,7 +228,7 @@
             <div class="card-body">
               <p class="card-meta">Machine learning · 2026</p>
               <h3>Pitch Outcome Model &amp; Pregame Call Sheets</h3>
-              <p>A neural network trained on about 2 million Statcast pitches (2024–2026) that predicts each pitch's outcome, from ball or whiff to the quality of contact, using only what's known before it's thrown. Batter and pitcher profiles come only from earlier games so there's no data leakage, and pitch-physics features include approach angle, induced break, spin efficiency, and tunneling.</p>
+              <p>A neural network trained on about 2 million Statcast pitches (2024–2026) that predicts each pitch's outcome, from ball or whiff to the quality of contact, using only what's known before it's thrown. Batter and pitcher profiles come only from earlier games so there's no data leakage, and pitch-physics features include approach angle, induced break, spin efficiency, and tunneling. Outperformed baseline frequencies by 34%.</p>
               <p>I turned the predictions into expected run value and built a case study interactive dashboard that runs the model live in the browser. Pick a hitter (Ohtani, Freeman, Betts, Tucker, or Smith), any count, outs, and runners, and it recommends what Jacob Misiorowski should throw, with heat maps for every pitch and a confidence check on each call.</p>
               <div class="tags"><span class="tag">Python</span><span class="tag">TensorFlow / Keras</span><span class="tag">JavaScript</span><span class="tag">Statcast</span><span class="tag">Run value</span></div>
               <div class="card-links"><a href="pitch-dashboard/index.html">Open the interactive dashboard →</a></div>
