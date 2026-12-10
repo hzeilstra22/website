@@ -114,6 +114,15 @@
     .facts strong { color: var(--text); display: block; font-size: 1rem; }
 
     /* Projects */
+    .section-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 32px; }
+    .section-head h2 { margin: 0; }
+    .filter { display: inline-flex; gap: 4px; padding: 4px; border: 1px solid var(--border); border-radius: 999px; background: var(--surface); }
+    .filter button { border: 0; background: none; color: var(--muted); font: inherit; font-size: 0.9rem; font-weight: 600; padding: 7px 16px; border-radius: 999px; cursor: pointer; }
+    .filter button:hover { color: var(--text); }
+    .filter button[aria-pressed="true"] { background: var(--accent); color: var(--bg); }
+    .filter button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+    .card[hidden] { display: none; }
+    .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
     .projects { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 24px; }
     .card {
       background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
@@ -362,10 +371,18 @@
     <!-- PROJECTS -->
     <section id="projects">
       <div class="container">
-        <h2>Projects</h2>
+        <div class="section-head">
+          <h2>Projects</h2>
+          <div class="filter" role="group" aria-label="Filter projects by sport">
+            <button type="button" data-filter="all" aria-pressed="true">All</button>
+            <button type="button" data-filter="baseball" aria-pressed="false">Baseball</button>
+            <button type="button" data-filter="basketball" aria-pressed="false">Basketball</button>
+          </div>
+        </div>
+        <p class="sr" id="filter-status" aria-live="polite"></p>
         <div class="projects">
 
-          <article class="card">
+          <article class="card" data-sport="baseball">
             <img src="pitch_model.png" class="card-thumb" alt="Pitch Outcome Model Dashboard" />
             <div class="card-body">
               <p class="card-meta">Machine learning · 2026</p>
@@ -377,7 +394,7 @@
             </div>
           </article>
 
-          <article class="card">
+          <article class="card" data-sport="basketball">
             <div class="card-thumb svg" aria-hidden="true">
               <svg viewBox="0 0 320 180" fill="currentColor">
                 <g opacity=".85"><circle cx="70" cy="60" r="7"/><circle cx="90" cy="48" r="7"/><circle cx="82" cy="78" r="7"/><circle cx="58" cy="85" r="7"/><circle cx="100" cy="70" r="7"/></g>
@@ -394,7 +411,7 @@
             </div>
           </article>
 
-          <article class="card">
+          <article class="card" data-sport="baseball">
             <div class="card-thumb svg" aria-hidden="true">
               <svg viewBox="0 0 320 180" fill="none" stroke="currentColor" stroke-width="4" stroke-linejoin="round">
                 <path d="M160 160 L230 90 L160 20 L90 90 Z" opacity=".85"/>
@@ -416,7 +433,7 @@
             </div>
           </article>
 
-          <article class="card">
+          <article class="card" data-sport="basketball">
             <div class="card-thumb" aria-hidden="true"><span style="height:40%"></span><span style="height:70%"></span><span style="height:55%"></span><span style="height:90%"></span><span style="height:65%"></span></div>
             <div class="card-body">
               <p class="card-meta">Lipscomb Men's Basketball · 2025–Present</p>
@@ -426,7 +443,7 @@
             </div>
           </article>
 
-          <article class="card">
+          <article class="card" data-sport="baseball">
             <div class="card-thumb svg" aria-hidden="true">
               <svg viewBox="0 0 320 180" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round">
                 <path d="M20 150 Q 160 -30 300 150" opacity=".85"/>
@@ -442,7 +459,7 @@
             </div>
           </article>
 
-          <article class="card">
+          <article class="card" data-sport="baseball">
             <div class="card-thumb" aria-hidden="true"><span style="height:30%"></span><span style="height:45%"></span><span style="height:60%"></span><span style="height:78%"></span><span style="height:95%"></span></div>
             <div class="card-body">
               <p class="card-meta">Independent · 2020–2024</p>
@@ -584,6 +601,23 @@
     });
     links.addEventListener('click', e => {
       if (e.target.tagName === 'A') { links.classList.remove('open'); btn.setAttribute('aria-expanded', 'false'); }
+    });
+
+    // Project filter: All / Baseball / Basketball (each card has data-sport)
+    const filter = document.querySelector('.filter');
+    const cards = document.querySelectorAll('.projects .card');
+    filter.addEventListener('click', e => {
+      const pick = e.target.closest('button');
+      if (!pick) return;
+      const sport = pick.dataset.filter;
+      filter.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b === pick));
+      let shown = 0;
+      cards.forEach(card => {
+        card.hidden = sport !== 'all' && card.dataset.sport !== sport;
+        if (!card.hidden) shown++;
+      });
+      document.getElementById('filter-status').textContent =
+        'Showing ' + shown + (sport === 'all' ? ' projects' : ' ' + sport + ' project' + (shown === 1 ? '' : 's'));
     });
   </script>
 </body>
